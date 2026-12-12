@@ -83,6 +83,7 @@ offset_top = 270.0
 offset_right = 267.0
 offset_bottom = 294.0
 rotation = -1.5707964
+theme_override_colors/font_outline_color = Color(0.32941177, 0.34901962, 0.34901962, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 15
 vertical_alignment = 1
