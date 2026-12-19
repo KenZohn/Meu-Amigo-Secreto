@@ -99,8 +99,7 @@ grow_vertical = 0
 theme_override_constants/line_spacing = 0
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 10
-text = "Desenvolvido por Johnny Mukai
-Assets por Cup Nooble"
+text = "Assets por Cup Nooble"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -3,10 +3,6 @@ extends Control
 @onready var code_field = $CenterContainer/Control/CodePanel/Code
 
 
-func _ready() -> void:
-	code_field.grab_focus()
-
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if get_viewport().gui_get_focus_owner() is LineEdit:
@@ -23,8 +19,14 @@ func base62_decode(value: String) -> int:
 
 
 func reveal_name(code: String) -> String:
-	var encrypted := code.substr(0, 15)
-	var metadata := code.substr(15, 5)
+	var encrypted := ""
+	var metadata := ""
+	
+	for i in code.length():
+		if i in Constants.METADATA_POSITIONS:
+			metadata += code[i]
+		else:
+			encrypted += code[i]
 	
 	var time_code := metadata[0] + metadata[2] + metadata[4]
 	var seconds := base62_decode(time_code)
@@ -36,15 +38,11 @@ func reveal_name(code: String) -> String:
 	var participant_name := ""
 	
 	for i in 15:
-		var index := Constants.ALPHABET.find(encrypted[i])
-		var key := (seconds + i) % Constants.ALPHABET.length()
-		participant_name += Constants.ALPHABET[(index - key + Constants.ALPHABET.length()) % Constants.ALPHABET.length()]
-	
-	print("Seconds: ", seconds)
-	print("Encrypted length: ", encrypted_length)
-	print("Original length: ", original_length)
-	print("Decoded name: ", participant_name)
-	
+		var index := Constants.ENCRYPTION_ALPHABET.find(encrypted[i])
+		var key := (seconds + i) % Constants.ENCRYPTION_ALPHABET.length()
+		participant_name += Constants.ENCRYPTION_ALPHABET[
+			(index - key + Constants.ENCRYPTION_ALPHABET.length()) % Constants.ENCRYPTION_ALPHABET.length()
+		]
 	
 	return participant_name.substr(0, original_length)
 
@@ -54,7 +52,7 @@ func _on_paste_button_pressed() -> void:
 
 
 func _on_reveal_button_pressed() -> void:
-	var code = code_field.text
+	var code = code_field.text.strip_edges()
 	
 	if code.length() == 20:
 		await Transition.fade_out()

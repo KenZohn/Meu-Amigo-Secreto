@@ -27,8 +27,8 @@ func generate_code(participant_name: String, seconds: int) -> String:
 	
 	while participant_name.length() < 15:
 		var i := participant_name.length()
-		var index := (seconds + i * 13 + participant_name.to_utf8_buffer()[0]) % Constants.ALPHABET.length()
-		participant_name += Constants.ALPHABET[index]
+		var index := (seconds + i * 13 + participant_name.to_utf8_buffer()[0]) % Constants.ENCRYPTION_ALPHABET.length()
+		participant_name += Constants.ENCRYPTION_ALPHABET[index]
 	
 	var time_code := base62_encode(seconds, 3)
 	var encrypted_length := (name_length + seconds) % 3844
@@ -39,11 +39,23 @@ func generate_code(participant_name: String, seconds: int) -> String:
 	var encrypted := ""
 	
 	for i in 15:
-		var index := Constants.ALPHABET.find(participant_name[i])
-		var key := (seconds + i) % Constants.ALPHABET.length()
-		encrypted += Constants.ALPHABET[(index + key) % Constants.ALPHABET.length()]
+		var index := Constants.ENCRYPTION_ALPHABET.find(participant_name[i])
+		var key := (seconds + i) % Constants.ENCRYPTION_ALPHABET.length()
+		encrypted += Constants.ENCRYPTION_ALPHABET[(index + key) % Constants.ENCRYPTION_ALPHABET.length()]
 	
-	return encrypted + metadata
+	var code := ""
+	var encrypted_index := 0
+	var metadata_index := 0
+	
+	for i in 20:
+		if metadata_index < 5 and i == Constants.METADATA_POSITIONS[metadata_index]:
+			code += metadata[metadata_index]
+			metadata_index += 1
+		else:
+			code += encrypted[encrypted_index]
+			encrypted_index += 1
+	
+	return code
 
 
 func show_code_card() -> void:
